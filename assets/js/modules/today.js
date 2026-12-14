@@ -216,6 +216,18 @@
       '</div></section>';
   }
 
+  function classesCard() {
+    var day = U.toDate(today()).getDay();
+    var week = eng.weekOf(today());
+    var list = (ZW.state.timetable || []).filter(function (c) {
+      return U.num(c.day) === day && (!c.weeks || eng.weekMatches(c.weeks, week));
+    }).sort(function (a, b) { return a.start < b.start ? -1 : 1; });
+    var body = list.length ? list.map(function (c) {
+      return '<div class="item-row"><div class="item-ico">' + (c.type === '组会' ? '🧪' : '🏫') + '</div><div class="item-main"><div class="item-name">' + esc(c.title) + '</div><div class="item-sub">' + esc(c.start) + '–' + esc(c.end) + ' · 📍 ' + esc(c.place || '地点未填') + (c.teacher ? ' · ' + esc(c.teacher) : '') + '</div></div></div>';
+    }).join('') : '<div class="empty-inline">今天没课，按自己的计划走。</div>';
+    return '<section class="card"><div class="card-head"><div><div class="card-title">📅 今天有课 <span class="tag">第' + week + '周</span></div><div class="card-sub">时间、地点、老师都在这里；计划会自动避开上课</div></div><a class="btn btn-sm btn-soft" href="#/timetable">完整课表</a></div><div class="card-body">' + body + '</div></section>';
+  }
+
   function render(el) {
     var info = eng.almanac(today());
     var plan = eng.generatePlan(today());
@@ -226,7 +238,7 @@
       remindersStrip(reminders) +
       '<div class="today-grid">' +
       '<div class="stack">' + planCard(plan) + todoCard() + '</div>' +
-      '<div class="stack">' + referenceCard(info) + checkinCard() + quickCard() + '</div>' +
+      '<div class="stack">' + classesCard() + referenceCard(info) + checkinCard() + quickCard() + '</div>' +
       '</div>' +
       '<div class="grid grid-2">' +
       pushesCard(pushes) +
