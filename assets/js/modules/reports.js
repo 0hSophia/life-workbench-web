@@ -1,5 +1,5 @@
 /* ==========================================================================
-   我的工作台 · 周报与月报
+   心妍的工作台 · 周报与月报
    ========================================================================== */
 (function (global) {
   'use strict';
@@ -25,7 +25,7 @@
   }
   function reportText(r) {
     var lines = [];
-    lines.push('同学的' + (r.type === 'weekly' ? '周报' : '月报') + ' · ' + r.label);
+    lines.push('心妍的' + (r.type === 'weekly' ? '周报' : '月报') + ' · ' + r.label);
     lines.push('');
     lines.push('【核心数据】');
     lines.push('专注时长：' + U.fmtMinutes(r.stats.focusTotal));
@@ -54,7 +54,7 @@
     var maxFocus = Math.max.apply(null, chartFocus.concat([60]));
     var moodVals = r.charts.moodByDay;
     return '<section class="report-sheet print-target">' +
-      '<div class="report-head"><div><div class="report-title">' + (r.type === 'weekly' ? '这一周' : '这个月') + '，同学</div>' +
+      '<div class="report-head"><div><div class="report-title">' + (r.type === 'weekly' ? '这一周' : '这个月') + '，心妍</div>' +
       '<div class="report-range">' + esc(r.label) + ' · 生成于 ' + U.fmtMD(new Date()) + (r.saved ? ' · 已保存' : ' · 实时') + '</div></div>' +
       '<div class="right"><div class="tag">' + (r.type === 'weekly' ? 'WEEKLY' : 'MONTHLY') + '</div><div class="hint mt-4">数据只在本机</div></div></div>' +
       ui.stats([
