@@ -31,6 +31,10 @@
   function parseDate(text) {
     var t = text;
     var d = null;
+    var rel = t.match(/(\d+)\s*天后/);
+    if (rel) d = U.addDaysKey(today(), U.num(rel[1]));
+    var cn = t.match(/([一二三四五六七八九十]+)\s*天后/);
+    if (cn && !d) { var nums = { '一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10,'十一':11,'十二':12 }; d = U.addDaysKey(today(), nums[cn[1]] || 0); }
     if (/大后天/.test(t)) d = U.addDaysKey(today(), 3);
     else if (/后天/.test(t)) d = U.addDaysKey(today(), 2);
     else if (/明天|明早|明晚/.test(t)) d = U.addDaysKey(today(), 1);
@@ -94,10 +98,10 @@
   }
   function cleanTitle(text) {
     return text
-      .replace(/大后天|后天|明天|明早|明晚|今天|今晚|今日|周[一二三四五六日天]|\d{1,2}\s*月\s*\d{1,2}\s*[日号]?/g, '')
+      .replace(/大后天|后天|明天|明早|明晚|今天|今晚|今日|周[一二三四五六日天]|\d{1,2}\s*月\s*\d{1,2}\s*[日号]?|\d+\s*天后|[一二三四五六七八九十]+\s*天后/g, '')
       .replace(/(上午|早上|中午|下午|傍晚|晚上|夜里|凌晨)?\s*\d{1,2}\s*[:：点时]\s*\d{0,2}\s*(?:-|到|至|~)?\s*(上午|早上|中午|下午|傍晚|晚上|夜里|凌晨)?\s*\d{0,2}\s*[:：点时]?\s*\d{0,2}\s*半?/g, '')
       .replace(/(\d+(?:\.\d+)?)\s*小时|(\d+)\s*分钟|一个半小时|半小时|半个小时/g, '')
-      .replace(/^(帮我|麻烦|请|我想|我要|要|得|有个|有一个|接到|临时|新增|加|安排|排一下|一下|去|参加|开|做|进行)\s*(一个|一件|个|件)?\s*/g, '')
+      .replace(/^(帮我|麻烦|请|我想|我要|要|得|有个|有一个|接到|临时|新增|加|安排|排一下|一下|去|参加|开|做|进行|是|在)\s*(一个|一件|个|件)?\s*/g, '')
       .replace(/(的话|吧|啊|呀|呢|哦|了|，|,|。|\.|、)+$/g, '')
       .replace(/^[：:，,\s-]+|[：:，,\s-]+$/g, '')
       .trim();
@@ -137,6 +141,42 @@
     var clock = parseClock(text);
     var duration = parseDuration(text);
     var title = cleanTitle(text);
+
+    // 日历 / 重要日子
+    var calendarQuery = /(日历|重要日子|纪念日|节日)/.test(text) && /(有什么|哪些|还有|最近|看看|显示)/.test(text);
+    if (calendarQuery) {
+      var ups = ZW.calendar ? ZW.calendar.upcoming(6) : [];
+      if (!ups.length) return { text: '日历里还没有临近的重要日子。你可以说“12月20日答辩”，我帮你记上。', changed: false, actions: [{ label: '打开日历', act: 'calendar' }] };
+      return {
+        text: '最近的重要日子：\n' + ups.map(function (x) { return '· ' + U.fmtMD(x.date) + ' ' + x.title + '（' + (x.days === 0 ? '今天' : x.days === 1 ? '明天' : '还有 ' + x.days + ' 天') + '）'; }).join('\n'),
+        changed: false, actions: [{ label: '打开日历', act: 'calendar' }]
+      };
+    }
+    var calendarIntent = /(重要|纪念日|生日|节日|日历|提醒我|记住|别忘了|答辩|考试|面试|汇报)/.test(text) && !/带伞|天气|下雨/.test(text);
+    if (calendarIntent && ZW.calendar) {
+      var date = parseDate(text);
+      var calTitle = cleanTitle(text)
+        .replace(/^提醒我|^记住|^别忘了|^日历里|^日历|^有一个|^有个|^重要的日子|^重要/g, '')
+        .replace(/^是/, '').replace(/记一下/g, '').trim();
+      if (!calTitle) calTitle = '重要的日子';
+      if (!date) {
+        var hls = ZW.calendar.upcoming(20).filter(function (x) { return calTitle.indexOf(x.title) >= 0 || x.title.indexOf(calTitle) >= 0; });
+        if (hls.length) date = hls[0].date;
+      }
+      if (!date) {
+        return { text: '好，这个日子是哪一天？你可以说“12月20日”，我再记到日历里。', changed: false };
+      }
+      var ctype = /生日/.test(calTitle) ? '生日' : /纪念日|恋爱/.test(calTitle) ? '纪念日' : /答辩/.test(calTitle) ? '答辩' : /考试|考|期末/.test(calTitle) ? '考试' : /汇报|组会|PPT/i.test(calTitle) ? '汇报' : /出行|回家|机票|高铁/.test(calTitle) ? '出行' : /节|元旦|春节|中秋|端午|圣诞/.test(calTitle) ? '节日' : '其他';
+      try {
+        var item = ZW.calendar.add({ date: date, title: calTitle, type: ctype, repeatYearly: /生日|纪念日/.test(ctype + calTitle) });
+        return {
+          text: '记到日历了：' + U.fmtMD(date) + '「' + calTitle + '」，' + (U.daysUntil(date) === 0 ? '就是今天' : U.daysUntil(date) === 1 ? '明天' : '还有 ' + U.daysUntil(date) + ' 天') + '。\n' + ZW.calendar.suggest({ title: calTitle, type: ctype }),
+          changed: true, date: date, actions: [{ label: '打开日历', act: 'calendar' }]
+        };
+      } catch (e) {
+        return { text: e.message, changed: false };
+      }
+    }
 
     // 查安排
     if (/(看看|查|看一下|安排|计划|还有什么|要做什么|有啥)/.test(text) && !/加|新增|安排进|放|占/.test(text.replace(/安排/g, ''))) {
@@ -309,6 +349,7 @@
       if (!b) return;
       var act = b.getAttribute('data-assistant-act');
       if (act === 'today') { if (modalEntry) modalEntry.close(); ZW.navigate('today'); }
+      if (act === 'calendar') { if (modalEntry) modalEntry.close(); ZW.navigate('calendar'); }
     });
     modalEntry = ui.modal({
       title: '小助手', sub: '临时任务 / 改今天或近几天的计划，直接说',
