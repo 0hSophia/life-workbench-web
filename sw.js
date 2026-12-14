@@ -1,5 +1,5 @@
 /* 我的工作台 · Service Worker（离线缓存，仅在 localhost/https 下生效） */
-const VERSION = 'xinyan-workbench-v2.5.0';
+const VERSION = 'xinyan-workbench-v2.6.0';
 const CORE = [
   './index.html',
   './manifest.webmanifest',
