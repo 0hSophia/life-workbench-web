@@ -107,11 +107,11 @@
       ui.formModal({
         title: '加一节课 / 固定安排',
         fields: [
-          { key: 'title', label: '课程', required: true, placeholder: '例：医学图像处理' },
+          { key: 'title', label: '课程', required: true, placeholder: '例：课程名称' },
           { key: 'day', label: '星期', type: 'select', options: [{ value: 1, label: '周一' }, { value: 2, label: '周二' }, { value: 3, label: '周三' }, { value: 4, label: '周四' }, { value: 5, label: '周五' }, { value: 6, label: '周六' }, { value: 0, label: '周日' }], required: true, defaultValue: 1 },
           { key: 'start', label: '开始', type: 'time', required: true, defaultValue: '14:00' },
           { key: 'end', label: '结束', type: 'time', required: true, defaultValue: '15:50' },
-          { key: 'place', label: '地点', placeholder: '例：智华楼505机房' },
+          { key: 'place', label: '地点', placeholder: '例：教学楼 505' },
           { key: 'teacher', label: '老师', placeholder: '可不填' },
           { key: 'weeks', label: '周次', placeholder: '例：1-16 / 1-15单 / 2,6-16双 / 留空=每周' },
           { key: 'type', label: '类型', type: 'select', options: ['课程', '组会', '其他'], defaultValue: '课程' }
