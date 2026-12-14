@@ -96,6 +96,22 @@
     if (m) return U.num(m[1]);
     return 60;
   }
+  function moodClock(text) {
+    var m = text.match(/(凌晨|早上|上午|中午|下午|傍晚|晚上)?\s*([零一二三四五六七八九十\d]{1,2})\s*点/);
+    if (!m) return '';
+    var map = { '零':0,'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10,'十一':11,'十二':12 };
+    var h = /^\d+$/.test(m[2]) ? U.num(m[2]) : (map[m[2]] != null ? map[m[2]] : U.num(m[2]));
+    var period = m[1] || '';
+    if ((period === '下午' || period === '傍晚' || period === '晚上') && h < 12) h += 12;
+    if (period === '中午' && h < 11) h += 12;
+    if (!period && h <= 6) h += 12;
+    h = h % 24;
+    return ('0' + h).slice(-2) + ':00';
+  }
+  function nowHM() {
+    var d = new Date();
+    return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
   function cleanTitle(text) {
     return text
       .replace(/大后天|后天|明天|明早|明晚|今天|今晚|今日|周[一二三四五六日天]|\d{1,2}\s*月\s*\d{1,2}\s*[日号]?|\d+\s*天后|[一二三四五六七八九十]+\s*天后/g, '')
@@ -141,6 +157,26 @@
     var clock = parseClock(text);
     var duration = parseDuration(text);
     var title = cleanTitle(text);
+
+    // 心情片段
+    if (ZW.mood && /(心情|情绪|挫败|失落|难过|委屈|生气|愤怒|焦虑|紧张|崩溃|绝望|被质问|被否定|很累|好烦|开心|满足|期待|被理解)/.test(text)) {
+      var moodScore = /(崩溃|绝望|特别难受|非常难过)/.test(text) ? 1
+        : /(非常|特别|很).{0,2}(挫败|失落|难过|委屈|生气|愤怒|焦虑|紧张)|被质问|被否定/.test(text) ? 2
+        : /(开心|高兴|满足|期待|被理解)/.test(text) ? 4 : /(很好|特别开心|太开心)/.test(text) ? 5 : 2;
+      var emotions = [];
+      ['挫败','失落','焦虑','愤怒','委屈','无助','疲惫','紧张','平静','开心','满足','期待','被理解','被否定'].forEach(function (x) { if (text.indexOf(x) >= 0) emotions.push(x); });
+      if (/被质问|被质疑/.test(text) && emotions.indexOf('被否定') < 0) emotions.push('被否定');
+      var scenes = [];
+      ['会议','汇报','学习','科研','实习','组会','人际','家庭','恋爱','身体'].forEach(function (x) { if (text.indexOf(x) >= 0) scenes.push(x); });
+      try {
+        var mm = ZW.mood.add({ date: today(), time: moodClock(text) || nowHM(), mood: moodScore, emotions: emotions, scenes: scenes, reason: text });
+        var info = ZW.mood.latest();
+        return {
+          text: '记到心情片段了：' + mm.time + '，' + ({ 5: '很好', 4: '还可以', 3: '一般', 2: '低落', 1: '很难过' }[moodScore]) + (mm.emotions.length ? '（' + mm.emotions.join('、') + '）' : '') + '。\n已经写进「心情片段」，之后可以回看是什么在消耗你。',
+          changed: true, date: today(), actions: [{ label: '看心情片段', act: 'mood' }]
+        };
+      } catch (e) { return { text: e.message, changed: false }; }
+    }
 
     // 日历 / 重要日子
     var calendarQuery = /(日历|重要日子|纪念日|节日)/.test(text) && /(有什么|哪些|还有|最近|看看|显示)/.test(text);
@@ -350,6 +386,7 @@
       var act = b.getAttribute('data-assistant-act');
       if (act === 'today') { if (modalEntry) modalEntry.close(); ZW.navigate('today'); }
       if (act === 'calendar') { if (modalEntry) modalEntry.close(); ZW.navigate('calendar'); }
+      if (act === 'mood') { if (modalEntry) modalEntry.close(); ZW.navigate('mood'); }
     });
     modalEntry = ui.modal({
       title: '小助手', sub: '临时任务 / 改今天或近几天的计划，直接说',
