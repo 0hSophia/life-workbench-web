@@ -643,3 +643,29 @@
 @media (max-width: 900px) {
   .tt-board { grid-template-columns: repeat(7, 138px); }
 }
+
+/* ============================== 日历 ============================== */
+.cal-layout { align-items: start; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: #fff; }
+.cal-dow { padding: 8px 4px; text-align: center; font-size: 11px; color: var(--muted); background: var(--violet-50); border-bottom: 1px solid var(--line-2); }
+.cal-cell { position: relative; min-height: 68px; padding: 6px 5px 4px; border: 0; border-right: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); background: #fff; text-align: left; cursor: pointer; color: var(--ink); font: inherit; }
+.cal-cell:nth-child(7n) { border-right: 0; }
+.cal-cell.is-blank { background: #fbf9fe; cursor: default; }
+.cal-cell.is-today { background: #FBF6FF; box-shadow: inset 0 0 0 2px var(--taro-mid); }
+.cal-cell.is-sel { background: #F4ECFC; }
+.cal-num { font-size: 12px; font-weight: 700; }
+.cal-dots { display: flex; gap: 3px; margin-top: 4px; }
+.cal-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--taro-mid); }
+.cal-dot.is-holiday { background: var(--gold, #D9A441); }
+.cal-cell-title { display: block; margin-top: 3px; font-size: 9.5px; line-height: 1.3; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-item { display: flex; gap: 9px; padding: 9px 0; border-bottom: 1px dashed var(--line-2); }
+.cal-item:last-child { border-bottom: 0; }
+.cal-ico { width: 30px; height: 30px; border-radius: 10px; background: var(--violet-50); display: flex; align-items: center; justify-content: center; font-size: 15px; flex: 0 0 auto; }
+.cal-main { flex: 1; min-width: 0; }
+.cal-title { font-size: 12.5px; font-weight: 700; color: var(--ink); }
+.cal-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+.cal-tip { margin-top: 4px; font-size: 10.5px; color: var(--taro-deep); background: var(--violet-50); border-radius: 8px; padding: 4px 7px; }
+@media (max-width: 640px) {
+  .cal-cell { min-height: 54px; padding: 4px 3px; }
+  .cal-cell-title { display: none; }
+}
