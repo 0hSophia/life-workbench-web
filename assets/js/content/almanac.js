@@ -1,4 +1,4 @@
-/* 我的工作台 · 官方历法数据（香港天文台）
+/* 心妍的工作台 · 官方历法数据（香港天文台）
    自动生成，勿手改。源：HKO 2026/2027 公历与农历日期对照表 */
 (function (root, factory) {
   if (typeof module === "object" && module.exports) { module.exports = factory(); }
