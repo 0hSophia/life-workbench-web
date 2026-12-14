@@ -198,7 +198,7 @@
         petV4: false
       },
       profile: {
-        name: '同学',
+        name: '心妍',
         fullName: '',
         birthday: '',
         birthTime: '',
