@@ -1,5 +1,5 @@
 /* ==========================================================================
-   我的工作台 · 复盘日记
+   心妍的工作台 · 复盘日记
    ========================================================================== */
 (function (global) {
   'use strict';
@@ -212,7 +212,7 @@
       var text = (ZW.state.journal || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).map(function (j) {
         return U.fmtDate(j.date) + ' 心情 ' + (j.mood || '—') + '/5\n' + (j.good ? '记住：' + j.good + '\n' : '') + (j.bad ? '难处：' + j.bad + '\n' : '') + (j.tomorrow ? '明天：' + j.tomorrow + '\n' : '');
       }).join('\n— — —\n');
-      ui.download('同学的复盘日记.txt', text || '还没有复盘记录');
+      ui.download('心妍的复盘日记.txt', text || '还没有复盘记录');
       ui.toast('已导出文字版', { type: 'success' });
     });
   }
