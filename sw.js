@@ -1,5 +1,5 @@
 ﻿/* 我的工作台 · Service Worker（离线缓存，仅在 localhost/https 下生效） */
-const VERSION = 'xinyan-workbench-v2.2.0';
+const VERSION = 'xinyan-workbench-v2.4.0';
 const CORE = [
   './index.html',
   './manifest.webmanifest',
@@ -13,6 +13,7 @@ const CORE = [
   './assets/js/core/db.js',
   './assets/js/core/ui.js',
   './assets/js/engine.js',
+  './assets/js/core/calendar.js',
   './assets/js/core/assistant.js',
   './assets/js/core/lock.js',
   './assets/js/core/sync.js',
@@ -20,6 +21,7 @@ const CORE = [
   './assets/js/modules/finals.js',
   './assets/js/modules/research.js',
   './assets/js/modules/timetable.js',
+  './assets/js/modules/calendar.js',
   './assets/js/modules/skills.js',
   './assets/js/modules/org.js',
   './assets/js/modules/body.js',
