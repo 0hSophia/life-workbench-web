@@ -400,7 +400,7 @@
       : resourcesTab();
     el.innerHTML = '<div class="page">' +
       ui.pageHead({
-        icon: '🧬', title: '科研与实习', desc: '记录论文、组会汇报、代码复现和实习项目。',
+        icon: '🧬', title: '科研与实习', desc: '课题组 · 情感脑机 / 实习单位实习。项目、组会汇报、代码复现都在这里。',
         actions: '<button class="btn btn-sm btn-soft" data-quick-paper>＋ 论文</button><button class="btn btn-sm btn-primary" data-quick-rlog>＋ 日志</button>'
       }) + statsRow() + tabsBar() + body + '</div>';
     bind(el);
