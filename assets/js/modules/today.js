@@ -203,7 +203,7 @@
     var cycleChip = cycle.known ? '<span class="tag rose">' + cycle.phase + '第 ' + cycle.dayInCycle + ' 天</span>' : '';
     return '<section class="hero">' +
       '<div class="hero-main">' +
-      '<div class="hero-greet">' + U.greeting() + '，同学 · ' + U.fmtDate(new Date()) + ' ' + U.weekdayCN(new Date()) + '</div>' +
+      '<div class="hero-greet">' + U.greeting() + '，' + ui.esc(ZW.state.profile.name || '你') + ' · ' + U.fmtDate(new Date()) + ' ' + U.weekdayCN(new Date()) + '</div>' +
       '<h1 class="hero-title">今天，<span class="name">先把最重要的一件事做好</span></h1>' +
       '<div class="hero-desc">' + (firstTask ? '现在最值得先做的是：<b>' + esc(firstTask.title) + '</b>。' + (firstTask.why ? esc(firstTask.why) : '') : '今天的计划已经排好，按顺序开始就好。') + '</div>' +
       '<div class="hero-meta">' + countdown + cycleChip +
