@@ -638,7 +638,7 @@
     }
 
     // —— 固定日常 ——
-    add(wake, 20, { title: '起床 · 洗漱', cat: 'routine', why: '早安，同学' });
+    add(wake, 20, { title: '起床 · 洗漱', cat: 'routine', why: '早安，' + (ZW.state.profile.name || '你') });
     add(wake + 20, 10, { title: '早间护肤', cat: 'routine', why: '轻轻爽爽地开始' });
     add(wake + 30, 25, { title: '早餐', cat: 'routine', why: '不吃早餐脑子会慢' });
 
