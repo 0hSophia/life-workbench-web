@@ -160,6 +160,51 @@
     return push();
   }
 
+  var PUBLIC_URL = 'https://0hsophia.github.io/life-workbench-web/';
+  function b64encode(str) { return btoa(unescape(encodeURIComponent(str))); }
+  function b64decode(str) { return decodeURIComponent(escape(atob(str))); }
+  function makePairLink() {
+    if (!configured()) throw new Error('先在电脑上完成云同步配置');
+    if (!ZW.lock || !ZW.lock.isEnabled() || !ZW.lock.isUnlocked()) throw new Error('先开启并解锁应用锁');
+    var data = { t: cfg().syncToken, g: cfg().syncGistId, p: ZW.lock.password() };
+    return PUBLIC_URL + '#sync=' + encodeURIComponent(b64encode(JSON.stringify(data)));
+  }
+  function handlePairLink() {
+    if (location.hash.indexOf('#sync=') !== 0) return Promise.resolve(false);
+    var data;
+    try {
+      data = JSON.parse(b64decode(decodeURIComponent(location.hash.slice(6))));
+    } catch (e) {
+      ui.toast('连接链接无效', { type: 'warn' });
+      history.replaceState(null, '', location.pathname + '#/today');
+      return Promise.resolve(false);
+    }
+    ZW.state.profile = ZW.state.profile || {};
+    ZW.state.profile.privacyAck = true;
+    ZW.state.profile.setupDone = true;
+    ZW.state.profile.name = ZW.state.profile.name || '心妍';
+    ZW.state.meta = ZW.state.meta || {};
+    ZW.state.meta.nameFixed = true;
+    ZW.save(true);
+    var prepare = ZW.lock.isEnabled() ? ZW.lock.unlock(data.p) : ZW.lock.setPassword(data.p);
+    return prepare.then(function () {
+      cfg().syncToken = data.t;
+      cfg().syncGistId = data.g;
+      cfg().syncAuto = true;
+      saveCfg();
+      history.replaceState(null, '', location.pathname + '#/today');
+      return syncNow();
+    }).then(function () {
+      ui.toast('手机已连接，正在同步', { type: 'success', duration: 2200 });
+      try { ZW.rerender({ keepScroll: true }); } catch (e) {}
+      return true;
+    }).catch(function (e) {
+      console.warn('[pair]', e.message);
+      ui.toast('自动连接失败：' + e.message, { type: 'warn', duration: 4000 });
+      return false;
+    });
+  }
+
   function schedulePush() {
     if (!canSync() || !cfg().syncAuto || applying) return;
     if (timer) clearTimeout(timer);
@@ -176,6 +221,8 @@
     push: push,
     syncNow: syncNow,
     start: start,
+    makePairLink: makePairLink,
+    handlePairLink: handlePairLink,
     disconnect: function () {
       cfg().syncToken = '';
       cfg().syncGistId = '';
