@@ -398,6 +398,7 @@
     if (!routes.today) {
       document.getElementById('view').innerHTML = '<div class="empty"><div class="empty-icon">🛠</div><div class="empty-title">模块还在加载</div><div class="empty-text">如果一直这样，请刷新页面。</div></div>';
     }
+    if (location.hash.indexOf('#sync=') === 0) { try { ZW.sync.handlePairLink(); } catch (e) {} }
     bindGlobal();
     render();
     registerSW();
