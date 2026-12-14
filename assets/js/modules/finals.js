@@ -98,8 +98,8 @@
       title: exam ? '编辑考试' : '添加考试',
       values: exam || { confidence: 3 },
       fields: [
-        { key: 'course', label: '课程名称', required: true, placeholder: '例：课程名称' },
-        { key: 'code', label: '课程代码', placeholder: '例：COURSE101' },
+        { key: 'course', label: '课程名称', required: true, placeholder: '例：医学图像处理' },
+        { key: 'code', label: '课程代码', placeholder: '例：BMEB316' },
         { key: 'date', label: '考试日期', type: 'date', required: true },
         { key: 'time', label: '考试时间', placeholder: '例：10:30-12:30' },
         { key: 'place', label: '考场', placeholder: '例：教学楼 101' },
