@@ -161,7 +161,7 @@
       title: '1 秒记录', emoji: '⚡', sub: '不想写长文的时候，就点一下',
       body: '<div class="quick-row">' +
         '<button class="quick-btn" data-quick-water><span class="q-emoji">💧</span><span class="q-value">' + water + ' / ' + target + '</span><span class="q-label">喝一杯 +250ml</span></button>' +
-        '<button class="quick-btn" data-quick-mood><span class="q-emoji">' + (moodEmoji === '·' ? '🌤' : moodEmoji) + '</span><span class="q-value">' + (j && j.mood ? '心情 ' + j.mood + '/5' : '记一下') + '</span><span class="q-label">今天心情</span></button>' +
+        '<button class="quick-btn" data-quick-mood><span class="q-emoji">' + (moodEmoji === '·' ? '🌤' : moodEmoji) + '</span><span class="q-value">' + (j && j.mood ? '心情 ' + j.mood + '/5' : '记一下') + '</span><span class="q-label">记下此刻</span></button>' +
         '<button class="quick-btn" data-quick-photo><span class="q-emoji">📷</span><span class="q-value">' + ZW.photos.count() + ' 张</span><span class="q-label">随手拍一张</span></button>' +
         '</div>'
     });
@@ -442,7 +442,7 @@
       ui.toast(ZW.state.water.log[day] >= target ? '今日饮水达标，太棒了' : '喝水 +250ml，还差 ' + (target - ZW.state.water.log[day]) + 'ml', { type: 'success', duration: 1500 });
       ZW.rerender({ keepScroll: true });
     });
-    ui.on(el, '[data-quick-mood]', 'click', function () { openMood(); });
+    ui.on(el, '[data-quick-mood]', 'click', function () { if (ZW.mood) ZW.mood.open(); else openMood(); });
     ui.on(el, '[data-quick-photo]', 'click', function () { ZW.navigate('photos'); });
 
     // 小助手
