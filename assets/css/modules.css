@@ -669,3 +669,4 @@
   .cal-cell { min-height: 54px; padding: 4px 3px; }
   .cal-cell-title { display: none; }
 }
+.tl-card { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
