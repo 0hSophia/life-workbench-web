@@ -1,5 +1,5 @@
 /* ==========================================================================
-   我的工作台 · 应用外壳（导航 / 路由 / 引导 / 在线状态）
+   心妍的工作台 · 应用外壳（导航 / 路由 / 引导 / 在线状态）
    ========================================================================== */
 (function (global) {
   'use strict';
@@ -222,7 +222,7 @@
 
   function exportQuick() {
     var data = ZW.exportData();
-    var name = '我的工作台-备份-' + U.todayKey() + '.json';
+    var name = '心妍的工作台-备份-' + U.todayKey() + '.json';
     ui.download(name, JSON.stringify(data, null, 2), 'application/json');
     ui.toast('已导出结构化数据（照片请到设置里完整导出）', { type: 'success', duration: 3500 });
   }
@@ -276,7 +276,7 @@
   function privacyModal() {
     return new Promise(function (resolve) {
       ui.modal({
-        title: '欢迎来到我的工作台',
+        title: '欢迎来到心妍的工作台',
         sub: '先花 10 秒看一件事',
         body: '<div style="font-size:13px;line-height:1.85;color:var(--ink-2)">' +
           '<p>这里所有数据——你的计划、心情、照片、收支、身体状况、宠物记录——<b>只保存在你当前这台设备的浏览器里</b>，不上传任何服务器，也不会同步给别人。</p>' +
@@ -312,7 +312,7 @@
       var body = document.createElement('div');
       body.innerHTML =
         '<div class="form-grid">' +
-        '<div class="field full"><label>怎么称呼你 <span class="req">*</span></label><input class="input" id="setup-name" value="' + ui.esc(p.name || '同学') + '"></div>' +
+        '<div class="field full"><label>怎么称呼你 <span class="req">*</span></label><input class="input" id="setup-name" value="' + ui.esc(p.name || '心妍') + '"></div>' +
         '<div class="field"><label>阳历生日</label><input class="input" type="date" id="setup-birthday" value="' + ui.esc(p.birthday || '') + '"><div class="tip">用于星座运势与年龄计算，只存本机</div></div>' +
         '<div class="field"><label>出生时间（可选）</label><input class="input" type="time" id="setup-birthtime" value="' + ui.esc(p.birthTime || '11:30') + '"><div class="tip">只影响运势的趣味程度</div></div>' +
         '<div class="field"><label>身高</label><div class="input-group"><input class="input" type="number" id="setup-height" min="120" max="220" value="' + (p.height || '') + '" placeholder="用于热量估算"><span class="unit">cm</span></div></div>' +
@@ -365,7 +365,7 @@
         p.setupDone = true;
         ZW.save(true);
         m.close();
-        ui.toast('设置好了，同学。今天就从最小的一件事开始。', { type: 'success', duration: 3600 });
+        ui.toast('设置好了，心妍。今天就从最小的一件事开始。', { type: 'success', duration: 3600 });
         ZW.rerender();
         resolve(true);
       }
@@ -386,6 +386,14 @@
 
   function boot() {
     registerModules();
+    // 旧公网版把称呼存成了“同学”，一次性改回“心妍”；之后用户自己改名字不再覆盖
+    try {
+      if (!state().meta.nameFixed) {
+        if (!state().profile.name || state().profile.name === '同学' || state().profile.name === '我的') state().profile.name = '心妍';
+        state().meta.nameFixed = true;
+        ZW.save(true);
+      }
+    } catch (e) {}
     try { document.body.setAttribute('data-accent', (state().settings && state().settings.accent) || 'violet'); } catch (e) {}
     if (!routes.today) {
       document.getElementById('view').innerHTML = '<div class="empty"><div class="empty-icon">🛠</div><div class="empty-title">模块还在加载</div><div class="empty-text">如果一直这样，请刷新页面。</div></div>';
