@@ -1,4 +1,4 @@
-/* 我的工作台 · 生活资料库（离线精选） */
+/* 心妍的工作台 · 生活资料库（离线精选） */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) { module.exports = factory(); }
   else { root.ZWB_LIFE = factory(); }
