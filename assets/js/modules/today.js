@@ -10,6 +10,13 @@
   function today() { return U.todayKey(); }
   function esc(s) { return ui.esc(s); }
 
+  function planProgressRow(prog) {
+    return '<div class="plan-progress-row">' +
+      ui.ring(prog.done, Math.max(prog.total, 1), { size: 56, stroke: 5, center: prog.pct, centerSub: '%', label: '完成' }) +
+      '<div class="flex-1"><div class="between small"><span>硬任务 ' + prog.done + ' / ' + prog.total + ' 件</span><span class="muted">专注 ' + ui.min(prog.focusDone) + ' / ' + ui.min(prog.focusTotal) + '</span></div>' +
+      ui.progress(prog.pct) + '</div></div>';
+  }
+
   function planCard(plan) {
     if (!plan) return '<div class="card"><div class="empty"><div class="empty-icon">🌱</div><div class="empty-title">今天还没有计划</div><div class="empty-text">点下面的按钮，让我按你的考试、作息和精力曲线排一份。</div></div></div>';
     var prog = eng.planProgress(today());
@@ -43,10 +50,7 @@
       '<button class="btn btn-sm btn-soft" data-replan title="重新生成今日计划">重排</button>' +
       '<button class="btn btn-sm btn-primary" data-add-task>＋ 加一件</button>' +
       '</div></div>' +
-      '<div class="plan-progress-row">' +
-      ui.ring(prog.done, Math.max(prog.total, 1), { size: 56, stroke: 5, center: prog.pct, centerSub: '%', label: '完成' }) +
-      '<div class="flex-1"><div class="between small"><span>硬任务 ' + prog.done + ' / ' + prog.total + ' 件</span><span class="muted">专注 ' + ui.min(prog.focusDone) + ' / ' + ui.min(prog.focusTotal) + '</span></div>' +
-      ui.progress(prog.pct) + '</div></div>' +
+      planProgressRow(prog) +
       '<div class="timeline mt-8">' + timeline + '</div>' +
       '</section>';
   }
@@ -266,10 +270,22 @@
     // 计划：完成/取消
     ui.on(el, '[data-block-input]', 'change', function (ev) {
       ev.stopPropagation();
-      eng.toggleBlock(today(), ev.target.dataset.blockInput);
+      var input = ev.target;
+      eng.toggleBlock(today(), input.dataset.blockInput);
+      var plan = ZW.state.plans[today()];
+      var block = (plan && plan.blocks || []).filter(function (b) { return b.id === input.dataset.blockInput; })[0];
+      var item = input.closest('.tl-item');
+      var card = input.closest('.tl-card');
+      if (block) input.checked = !!block.done;
+      if (item) item.classList.toggle('is-done', !!(block && block.done));
+      if (block && block.done && card) {
+        var now = card.querySelector('.tl-now');
+        if (now) now.remove();
+      }
       var prog = eng.planProgress(today());
+      var row = el.querySelector('.plan-progress-row');
+      if (row) row.outerHTML = planProgressRow(prog);
       if (prog.pct === 100) ui.toast('今天的计划全部完成了，厉害！', { type: 'success' });
-      ZW.rerender({ keepScroll: true });
     });
     ui.on(el, '[data-set-intensity]', 'click', function (ev, t) {
       ZW.state.settings.intensity = t.dataset.setIntensity;
