@@ -172,8 +172,12 @@
   }
   ZW.rerender = function (opts) {
     var y = window.scrollY;
+    var root = document.documentElement;
+    if (ZW._rerenderTimer) clearTimeout(ZW._rerenderTimer);
+    root.classList.add('is-rerendering');
     render();
     if (opts && opts.keepScroll) window.scrollTo(0, y);
+    ZW._rerenderTimer = setTimeout(function () { root.classList.remove('is-rerendering'); }, 900);
   };
   ZW.navigate = function (route) {
     if (location.hash === '#/' + route) render();
