@@ -180,6 +180,8 @@
     { id: 'ck-english', name: '英语 / 文献 10 分钟', emoji: '📖' }
   ];
 
+  var TIMETABLE_SEED = [];
+
   function makeDefaults() {
     var now = new Date();
     return {
@@ -225,6 +227,7 @@
         apiBase: '',
         apiKey: '',
         orgQuietUntil: '',
+        semesterStart: '',
         lockEnabled: false,
         lockSalt: '',
         lockHash: '',
@@ -237,7 +240,7 @@
         showLunar: false
       },
       exams: DEFAULT_EXAMS.map(function (e) { return utils.clone(e); }),
-      timetable: [],
+      timetable: TIMETABLE_SEED.map(function (t) { return utils.clone(t); }),
       studyLog: [],
       mistakes: [],
       todos: [],
