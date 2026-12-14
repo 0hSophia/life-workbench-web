@@ -467,3 +467,7 @@ input, textarea, select, button { font-family: inherit; }
 }
 
 
+
+/* 交互重绘时不要重播入场动画，避免整页屏闪 */
+html.is-rerendering .view > .page,
+html.is-rerendering .view > .page > * { animation: none !important; transition: none !important; }
