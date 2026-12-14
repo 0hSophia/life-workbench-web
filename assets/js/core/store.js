@@ -246,6 +246,7 @@
       todos: [],
       plans: {},
       planBusy: {},
+      importantDays: [],
       assistant: { messages: [] },
       done: {},
       extraTasks: {},
