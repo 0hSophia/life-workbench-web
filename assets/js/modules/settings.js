@@ -1,5 +1,5 @@
 ﻿/* ==========================================================================
-   我的工作台 · 设置与数据
+   心妍的工作台 · 设置与数据
    ========================================================================== */
 (function (global) {
   'use strict';
@@ -32,7 +32,7 @@
     }) +
       '<div class="grid grid-2">' +
       '<section class="card"><div class="card-head"><div><div class="card-title">👤 关于我</div><div class="card-sub">影响历法参考、计划和提醒</div></div><button class="btn btn-sm btn-soft" data-edit-profile>编辑</button></div><div class="card-body">' +
-      settingRow('称呼', '顶部问候与所有记录的名字', '<span class="bold">' + esc(p.name || '同学') + '</span>') +
+      settingRow('称呼', '顶部问候与所有记录的名字', '<span class="bold">' + esc(p.name || '心妍') + '</span>') +
       settingRow('生日 / 星座', '用于历法参考与年龄计算', '<span class="bold">' + (p.birthday ? U.fmtMD(p.birthday) : '未设置') + (p.zodiac ? ' · ' + esc(p.zodiac) : '') + '</span>') +
       settingRow('学校 / 专业', '', '<span class="small">' + esc(p.school || '') + '<br>' + esc(p.major || '') + ' · ' + esc(p.grade || '') + '</span>') +
       settingRow('课题组', '', '<span class="small">' + esc(p.lab || '') + '</span>') +
@@ -93,7 +93,7 @@
       '</div></section>' +
       '</div>' +
       '<section class="card"><div class="card-head"><div><div class="card-title">ℹ 关于</div></div></div><div class="card-body">' +
-      '<p class="small muted">我的工作台 v' + VERSION + ' · 为同学定制 · 数据只存本机</p>' +
+      '<p class="small muted">心妍的工作台 v' + VERSION + ' · 为心妍定制 · 数据只存本机</p>' +
       '<p class="small muted mt-8">这是一个本地优先的网页应用：把网址添加到手机主屏，就能像 App 一样打开。开启云同步后，文字数据会在你的设备之间同步；照片不参与，仍然只在本机。</p>' +
       '<p class="small muted mt-8">快捷键：Esc 关闭弹窗；顶部⬇可快速导出。遇到问题先刷新页面，数据不会丢。</p>' +
       '</div></section></div>';
@@ -196,19 +196,19 @@
       ZW.db.all().then(function (photos) {
         var data = ZW.exportData();
         data.photos = photos;
-        var name = '我的工作台-完整备份-' + U.todayKey() + '.json';
+        var name = '心妍的工作台-完整备份-' + U.todayKey() + '.json';
         var blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
         ui.download(name, blob);
         ui.toast('完整备份已下载（包含 ' + Object.keys(photos).length + ' 张照片）', { type: 'success', duration: 4000 });
       }).catch(function (e) {
         console.error(e);
         var data = ZW.exportData();
-        ui.download('我的工作台-文字备份-' + U.todayKey() + '.json', JSON.stringify(data, null, 2), 'application/json');
+        ui.download('心妍的工作台-文字备份-' + U.todayKey() + '.json', JSON.stringify(data, null, 2), 'application/json');
         ui.toast('照片打包失败，已导出文字数据', { type: 'warn', duration: 4000 });
       });
     });
     ui.on(el, '[data-export-json]', 'click', function () {
-      ui.download('我的工作台-文字备份-' + U.todayKey() + '.json', JSON.stringify(ZW.exportData(), null, 2), 'application/json');
+      ui.download('心妍的工作台-文字备份-' + U.todayKey() + '.json', JSON.stringify(ZW.exportData(), null, 2), 'application/json');
       ui.toast('文字数据已导出（照片不包含）', { type: 'success' });
     });
     ui.on(el, '[data-import]', 'click', function () {
