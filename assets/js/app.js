@@ -80,7 +80,7 @@
     try { almanac = ZW.engine.almanac(U.todayKey()); } catch (e) {}
     sidebar.innerHTML =
       '<div class="brand"><div class="brand-mark">心</div><div class="brand-text">' +
-      '<div class="brand-name">我的工作台</div><div class="brand-sub">LIFE · LIFE OS</div></div></div>' +
+      '<div class="brand-name">' + ui.esc((ZW.state.profile && ZW.state.profile.name) || '我的') + '的工作台</div><div class="brand-sub">LIFE OS</div></div></div>' +
       '<nav class="nav">' + navHTML(active) + '</nav>' +
       '<div class="sidebar-foot">' +
       '<div class="sidebar-note"><b>期末倒计时</b><br>' + ui.esc(nextText) + (almanac && almanac.found ? '<br><span style="color:var(--muted)">农历 ' + ui.esc(almanac.lunar) + (almanac.term ? ' · ' + ui.esc(almanac.term) : '') + '</span>' : '') + '</div>' +
@@ -125,7 +125,7 @@
     var wrap = document.createElement('div');
     wrap.innerHTML = '<div class="drawer-mask"></div><aside class="drawer">' +
       '<button class="drawer-close" data-close-drawer aria-label="关闭">✕</button>' +
-      '<div class="brand"><div class="brand-mark">心</div><div class="brand-text"><div class="brand-name">我的工作台</div><div class="brand-sub">LIFE · LIFE OS</div></div></div>' +
+      '<div class="brand"><div class="brand-mark">心</div><div class="brand-text"><div class="brand-name">' + ui.esc((ZW.state.profile && ZW.state.profile.name) || '我的') + '的工作台</div><div class="brand-sub">LIFE OS</div></div></div>' +
       '<nav class="nav">' + navHTML(active) + '</nav>' +
       '<div class="sidebar-foot"><div class="sidebar-note">所有数据只保存在这台设备上，记得定期导出备份。</div></div>' +
       '</aside>';
