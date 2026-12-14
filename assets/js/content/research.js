@@ -1,4 +1,4 @@
-/* 我的工作台 · 科研资料库（离线精选，链接均已核验） */
+/* 心妍的工作台 · 科研资料库（离线精选，链接均已核验） */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) { module.exports = factory(); }
   else { root.ZWB_RESEARCH = factory(); }
@@ -7,7 +7,7 @@
   return {
     version: 1,
     updatedAt: '2026-12-14',
-    intro: '同学，这份资料库按四条线铺开：EEG 解码、神经建模、医学影像 AI、科研工程底座。每天挑 1-2 条，先跑通代码再读论文；8 周后你会有一个能在组会讲清楚、也能写进简历的小项目。',
+    intro: '心妍，这份资料库按四条线铺开：EEG 解码、神经建模、医学影像 AI、科研工程底座。每天挑 1-2 条，先跑通代码再读论文；8 周后你会有一个能在组会讲清楚、也能写进简历的小项目。',
     tracks: [
       {
         id: 'bci-eeg',
