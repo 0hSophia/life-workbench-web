@@ -619,3 +619,27 @@
 .lock-error { min-height: 18px; margin-top: 8px; font-size: 12px; color: var(--danger); }
 .lock-card .btn-block { width: 100%; min-height: 44px; margin-top: 4px; }
 .lock-hint { margin-top: 16px; font-size: 10.5px; line-height: 1.65; color: var(--muted-2); }
+
+/* ============================== 课程表 ============================== */
+.tt-week-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+.tt-board { display: grid; grid-template-columns: repeat(7, minmax(150px, 1fr)); gap: 10px; overflow-x: auto; padding: 2px 2px 8px; }
+.tt-day { min-height: 160px; background: var(--violet-50); border: 1px solid var(--violet-100); border-radius: 16px; padding: 8px; }
+.tt-day.is-today { border-color: var(--taro-mid); box-shadow: 0 0 0 2px rgba(160,120,210,.12); background: #fff; }
+.tt-day-head { display: flex; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--muted); padding: 2px 4px 8px; border-bottom: 1px solid var(--line-2); margin-bottom: 8px; }
+.tt-day-head span:first-child { font-weight: 700; color: var(--ink); }
+.tt-day-body { display: flex; flex-direction: column; gap: 7px; }
+.tt-course { position: relative; padding: 8px 9px; border-radius: 11px; background: #fff; border: 1px solid var(--violet-100); box-shadow: 0 4px 10px -8px rgba(80,50,120,.3); }
+.tt-course.is-group { background: var(--mint-50); border-color: var(--mint-100, #cfe9dc); }
+.tt-course.is-today { border-left: 3px solid var(--taro-mid); }
+.tt-course-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+.tt-time { font-size: 10px; color: var(--muted); letter-spacing: .02em; }
+.tt-tag { font-size: 9px; color: var(--muted-2); background: var(--violet-50); border-radius: 99px; padding: 1px 5px; white-space: nowrap; }
+.tt-title { font-size: 12px; font-weight: 700; color: var(--ink); margin-top: 3px; line-height: 1.35; }
+.tt-place { font-size: 10.5px; color: var(--taro-deep); margin-top: 3px; }
+.tt-teacher { font-size: 10px; color: var(--muted); margin-top: 1px; }
+.tt-del { position: absolute; top: 4px; right: 4px; border: 0; background: transparent; color: var(--muted-2); font-size: 10px; cursor: pointer; opacity: .35; padding: 2px; }
+.tt-course:hover .tt-del { opacity: 1; }
+.tt-empty-day { font-size: 11px; color: var(--muted-2); text-align: center; padding: 18px 0; }
+@media (max-width: 900px) {
+  .tt-board { grid-template-columns: repeat(7, 138px); }
+}
