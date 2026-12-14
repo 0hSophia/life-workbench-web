@@ -228,6 +228,15 @@
     return '<section class="card"><div class="card-head"><div><div class="card-title">📅 今天有课 <span class="tag">第' + week + '周</span></div><div class="card-sub">时间、地点、老师都在这里；计划会自动避开上课</div></div><a class="btn btn-sm btn-soft" href="#/timetable">完整课表</a></div><div class="card-body">' + body + '</div></section>';
   }
 
+  function importantCard() {
+    var ups = ZW.calendar ? ZW.calendar.upcoming(4) : [];
+    var body = ups.length ? ups.slice(0, 4).map(function (x) {
+      var when = x.days === 0 ? '今天' : x.days === 1 ? '明天' : x.days === 2 ? '后天' : '还有 ' + x.days + ' 天';
+      return '<div class="item-row"><div class="item-ico">' + esc(x.emoji || '📌') + '</div><div class="item-main"><div class="item-name">' + esc(x.title) + ' <span class="tag ' + (x.type === '节日' || x.type === '节气' ? 'gold' : 'grey') + '">' + esc(x.type || '') + '</span></div><div class="item-sub">' + U.fmtMD(x.date) + ' · ' + when + (x.days <= (x.leadDays || 3) ? ' · ' + esc(x.suggestion) : '') + '</div></div></div>';
+    }).join('') : '<div class="empty-inline">还没有记重要的日子。</div>';
+    return '<section class="card"><div class="card-head"><div><div class="card-title">⏳ 最近的重要日子</div><div class="card-sub">节日和你说过的日子；点开日历可加、可改</div></div><a class="btn btn-sm btn-soft" href="#/calendar">打开日历</a></div><div class="card-body">' + body + '</div></section>';
+  }
+
   function render(el) {
     var info = eng.almanac(today());
     var plan = eng.generatePlan(today());
@@ -238,7 +247,7 @@
       remindersStrip(reminders) +
       '<div class="today-grid">' +
       '<div class="stack">' + planCard(plan) + todoCard() + '</div>' +
-      '<div class="stack">' + classesCard() + referenceCard(info) + checkinCard() + quickCard() + '</div>' +
+      '<div class="stack">' + classesCard() + importantCard() + referenceCard(info) + checkinCard() + quickCard() + '</div>' +
       '</div>' +
       '<div class="grid grid-2">' +
       pushesCard(pushes) +
