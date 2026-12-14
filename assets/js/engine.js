@@ -310,9 +310,51 @@
   }
   engine.dayType = dayType;
 
+  function semesterStartKey() {
+    return (ZW.state.settings && ZW.state.settings.semesterStart) || '2026-09-07';
+  }
+  function weekOf(dateKey) {
+    var start = U.toDate(semesterStartKey());
+    var d = U.toDate(dateKey);
+    var diff = Math.floor((d.getTime() - start.getTime()) / 86400000);
+    if (diff < 0) return 0;
+    return Math.floor(diff / 7) + 1;
+  }
+  function weekMatches(spec, week) {
+    if (!spec) return true;
+    if (!week) return false;
+    var s = String(spec).replace(/第/g, '').replace(/周/g, '').replace(/，/g, ',').replace(/\s+/g, '');
+    return s.split(',').some(function (part) {
+      part = part.trim();
+      var range = part.match(/^(\d+)-(\d+)(单|双)?$/);
+      if (range) {
+        var a = U.num(range[1]), b = U.num(range[2]);
+        if (week < a || week > b) return false;
+        if (range[3] === '单' && week % 2 === 0) return false;
+        if (range[3] === '双' && week % 2 === 1) return false;
+        return true;
+      }
+      var one = part.match(/^(\d+)$/);
+      return one ? week === U.num(one[1]) : false;
+    });
+  }
+  engine.weekOf = weekOf;
+  engine.weekMatches = weekMatches;
+  engine.weekRange = function (week) {
+    var start = U.addDaysKey(semesterStartKey(), (Math.max(1, week) - 1) * 7);
+    return { start: start, end: U.addDaysKey(start, 6), label: '第' + week + '周 · ' + U.fmtMD(start) + '–' + U.fmtMD(U.addDaysKey(start, 6)) };
+  };
+  engine.timetableForWeek = function (week) {
+    return (ZW.state.timetable || []).filter(function (t) { return !t.weeks || weekMatches(t.weeks, week); });
+  };
+
   function lessonsFor(dateKey) {
     var date = U.toDate(dateKey), dow = date.getDay();
-    return (ZW.state.timetable || []).filter(function (t) { return U.num(t.day) === dow; }).sort(function (a, b) { return hmToMin(a.start) - hmToMin(b.start); });
+    var week = weekOf(dateKey);
+    return (ZW.state.timetable || []).filter(function (t) {
+      if (U.num(t.day) !== dow) return false;
+      return !t.weeks || weekMatches(t.weeks, week);
+    }).sort(function (a, b) { return hmToMin(a.start) - hmToMin(b.start); });
   }
 
   function freeWindows(dateKey, type) {
@@ -618,7 +660,7 @@
     // —— 课表 / 组会 ——
     lessonsFor(dateKey).forEach(function (t) {
       addFixed(hmToMin(t.start), Math.max(20, hmToMin(t.end) - hmToMin(t.start)), {
-        title: t.title, sub: (t.place || '') + (t.type ? ' · ' + t.type : ''), cat: t.type === '组会' ? 'research' : 'study',
+        title: t.title, sub: [t.place, t.teacher, t.code].filter(Boolean).join(' · ') || t.type || '', cat: t.type === '组会' ? 'research' : 'study',
         why: '固定安排', ref: { type: 'timetable', id: t.id }
       });
     });
@@ -676,6 +718,32 @@
     add(sleep - 55, 15, { title: '睡前复盘 · 写三行', cat: 'routine', why: '今天哪件事值得记住？' });
     add(sleep - 35, 15, { title: '晚间护肤', cat: 'routine', why: '' });
     add(sleep - 20, 20, { title: '洗漱 · 睡觉', cat: 'routine', why: '0:30 前躺下' });
+
+    // —— 固定安排撞课：把吃饭/运动等挪到最近的空位 ——
+    var classBlocks = blocks.filter(function (b) { return b.ref && b.ref.type === 'timetable'; });
+    if (classBlocks.length) {
+      blocks.forEach(function (b) {
+        if (b.ref && b.ref.type === 'timetable') return;
+        var hit = classBlocks.filter(function (c) { return b.startMin < c.endMin && c.startMin < b.endMin; })[0];
+        if (!hit) return;
+        var latest = b.startMin;
+        classBlocks.forEach(function (c) { if (b.startMin < c.endMin && c.startMin < b.endMin) latest = Math.max(latest, c.endMin); });
+        var dur = Math.max(10, b.endMin - b.startMin);
+        var cand = latest;
+        while (cand + dur <= 1439) {
+          var clash = blocks.some(function (x) { return x !== b && cand < x.endMin && x.startMin < cand + dur; });
+          if (!clash) break;
+          cand += 5;
+        }
+        if (cand + dur <= 1439) {
+          b.startMin = cand; b.endMin = cand + dur;
+          b.start = minToHM(cand); b.end = minToHM(cand + dur);
+        } else {
+          b.__drop = true;
+        }
+      });
+      blocks = blocks.filter(function (b) { return !b.__drop; });
+    }
 
     // —— 排序 & 去重 ——
     blocks.sort(function (a, b) { return a.startMin - b.startMin; });
