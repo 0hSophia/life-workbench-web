@@ -78,6 +78,7 @@
       '<button class="btn btn-soft" data-sync-connect>连接并同步</button>' +
       '<button class="btn btn-soft" data-sync-pull>从云端拉取</button>' +
       '<button class="btn btn-soft" data-sync-push>推到云端</button>' +
+      '<button class="btn btn-soft" data-pair-link>手机自动连接</button>' +
       '<button class="btn btn-ghost" data-sync-off>断开</button>' +
       '</div>' +
       '<div class="hint mt-8">第一台设备：填 token → 点「创建」；第二台：填同一个 token + Gist ID → 点「连接并同步」。改动后约 5 秒自动推送；打开或联网时自动拉取。</div>' +
@@ -180,6 +181,19 @@
         ui.toast('已推送到云端', { type: 'success' });
         ZW.rerender({ keepScroll: true });
       }).catch(function (e) { ui.toast('推送失败：' + e.message, { type: 'warn', duration: 5000 }); });
+    });
+    ui.on(el, '[data-pair-link]', 'click', function () {
+      if (!ZW.sync) return;
+      var link;
+      try { link = ZW.sync.makePairLink(); } catch (e) { return ui.toast(e.message, { type: 'warn' }); }
+      var body = document.createElement('div');
+      body.innerHTML = '<p class="small muted">把下面的链接发到手机上，用 Safari / Chrome 打开。手机会自动设置同步、拉取数据，不需要导入备份，也不需要重新填名字生日。</p>' +
+        '<textarea class="input mt-8" id="pair-link" rows="4" readonly>' + ui.esc(link) + '</textarea>' +
+        '<div class="hint mt-8">链接里包含同步 token 和加密密码，只发给自己的手机；不要发到群里或公开。</div>';
+      ui.modal({
+        title: '手机自动连接', sub: '电脑已经建好云端同步，手机打开链接就能接管', body: body, wide: true,
+        footer: [{ label: '关闭', kind: 'btn-ghost' }, { label: '复制链接', kind: 'btn-primary', onClick: function (close) { ui.copy(link); } }]
+      });
     });
     ui.on(el, '[data-sync-off]', 'click', function () {
       if (!ZW.sync) return;
